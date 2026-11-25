@@ -253,29 +253,23 @@ console.log(getDomainWithoutSuffix(url, { allowPrivateDomains: true })); // spar
 
 # Limitations and security considerations
 
-The core of `tldts` is turning a **hostname** into its public suffix, domain and subdomain: an exact lookup against the [Public Suffix List][public suffix list]. As a convenience it also takes a full **URL** and extracts the hostname for you, and that step is fast: `tldts.getHostname(url)` runs at ≈100 ns/call versus ≈200 ns for `new URL(url).hostname` (**~2× faster** on Node 26.13), and returns byte-identical hostnames for 100% of a 12k real-world-URL sample. That extraction is pragmatic, not a 100%-compliant [WHATWG URL](https://url.spec.whatwg.org/) parser, and differs mainly around **normalization**:
+`tldts` turns a **hostname** into its public suffix, domain and subdomain by exact lookup in the [Public Suffix List][public suffix list]. It also accepts a full **URL** and extracts the hostname itself, fast (`getHostname(url)` takes ≈100 ns versus ≈200 ns for `new URL(url).hostname` on Node 26.13) and with the same result for all of a 12k real-world-URL sample. But that extraction is pragmatic, not a compliant [WHATWG URL](https://url.spec.whatwg.org/) parser:
 
-- **No host normalization**: the host is returned as it appears, lower-cased (non-ASCII letters included) only when it holds an ASCII capital letter (`a.ПР.СРБ` stays as is, `A.ПР.СРБ` becomes `a.пр.срб`), and with `validateHostname` (the default) percent-decoded as browsers decode it (`https://%74racker.com/` gives `tracker.com`; a host that decodes to no valid one, such as `%2F` or `%FF`, gives `null`) — no IDNA mapping or punycode conversion (`example。com` is a single label, and `example.ｃｏｍ` gets the suffix `ｃｏｍ`, not `com`: normalize such hosts with `new URL` first), IPv4 is not canonicalized (`0x7f.1` stays `0x7f.1`), and IPv6 is returned without its surrounding brackets (and not zero-compressed).
-- **Lenient parsing**: bare `host:port`, `user@host`, unbracketed IPv6 literals (which `new URL` rejects), out-of-range ports and trailing dots are accepted/handled rather than rejected.
-- **IP addresses are detected as browsers do**: `isIp` is `true` for every IPv4 notation (`127.0.0.1`, `127.1`, `0x7f.0.0.1`, `2130706433`) and for IPv6, including with a trailing IPv4 (`::ffff:127.0.0.1`). It is `true` as well for hosts that browsers read as an IPv4 address once they map some non-ASCII characters to digits or dots and delete others, such as `１２７.０.０.１` or `127.0.0.1` followed by a zero-width space; the hostname is returned as given. A host ending in a number that is not a valid IPv4 address (`1.2.3.4.5`, `example.123`) is invalid (no hostname), never a domain, whatever the scheme, unless `detectIp`, `validateHostname` or `extractHostname` is off. With `detectIp: false`, IPv4 addresses are split like domains and IPv6 ones are rejected by validation.
-- **A few inputs are ambiguous** without a `//`: `localhost:8080` is read as host and port, so `tel:5551234` gives the hostname `tel`, while a special scheme wins as in browsers (`http:8080` is the host `8080`).
-- **`validHosts` and `extraSuffixes` are matched as written**: give them lower-cased and in the same form (Unicode or punycode) as the hostnames you parse. `validHosts` returns its first matching entry, not the longest.
+- **Little normalization**: the host is returned as written, except that it is lower-cased (non-ASCII letters included) when it holds an ASCII capital letter or was percent-decoded (`A.ПР.СРБ` gives `a.пр.срб`, `a.ПР.СРБ` stays as is), and that with `validateHostname` (the default) the host of a special URL such as `https:` is percent-decoded as browsers do (`https://%74racker.com/` gives `tracker.com`). A host that decodes to no valid one (`%2F`, `%FF`) gives `null`, as does the escaped host of a non-special URL (`foo://ex%61mple.com/`), which browsers keep as written. There is no IDNA mapping or punycode conversion (`example。com` is one label, and `example.ｃｏｍ` gets the suffix `ｃｏｍ`: normalize such hosts with `new URL` first), IPv4 is not canonicalized (`0x7f.1` stays `0x7f.1`), and IPv6 is returned without brackets and not zero-compressed.
+- **Lenient parsing**: bare `host:port`, `user@host`, unbracketed IPv6 (which `new URL` rejects), out-of-range ports and trailing dots are accepted. Without `//`, `tel:5551234` is read as host and port (hostname `tel`, like `localhost:8080`), but a special scheme wins as in browsers (`http:8080` is the host `8080`).
+- **IP addresses are detected as browsers do**: `isIp` is `true` for every IPv4 notation (`127.1`, `0x7f.0.0.1`, `2130706433`), for IPv6 (`::ffff:127.0.0.1` included) and for hosts browsers read as IPv4 after mapping non-ASCII characters (`１２７.０.０.１`, or `127.0.0.1` followed by a zero-width space); the hostname is returned as given. A host ending in a number that is no valid IPv4 (`1.2.3.4.5`, `example.123`) gives no hostname, whatever the scheme, unless `detectIp`, `validateHostname` or `extractHostname` is off. With `detectIp: false`, IPv4 is split like a domain and IPv6 is rejected.
+- **`validHosts` and `extraSuffixes` are matched as written**: give them lower-cased and in the same form (Unicode or punycode) as the hostnames you parse. `validHosts` returns its first match, not the longest.
 
-If you rely on `tldts` for a **security decision** (origin checks, SSRF allow/deny lists, cookie scoping, …), do not treat its output as equivalent to a compliant URL parser. The safest pattern is to **extract the hostname with a real URL parser** — [`new URL(...)`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL), available in Node.js and browsers — and then hand that hostname to `tldts` with host extraction turned **off** (`extractHostname: false`). That way the platform parser decides where the host begins and ends, and `tldts` is used only for the public-suffix/domain split, so the two can never disagree:
+For a **security decision** (origin checks, SSRF allow/deny lists, cookie scoping, …), let a compliant parser such as [`new URL(...)`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) extract the hostname, and use `tldts` only to split it, with `extractHostname: false`. The two then cannot disagree on where the host is:
 
 ```js
 const { getDomain } = require('tldts');
 
-// 1. Let the platform URL parser determine the hostname (it throws on
-//    invalid input and follows the WHATWG URL spec).
-const { hostname } = new URL(untrustedUrl);
-
-// 2. Ask tldts only for the public-suffix/domain split, skipping its own
-//    hostname extraction.
+const { hostname } = new URL(untrustedUrl); // throws on invalid input
 const domain = getDomain(hostname, { extractHostname: false });
 ```
 
-With `extractHostname: false`, trailing dots are still stripped (`example.com.` and `example.com` give the same domain), but the input is otherwise used as-is: no lowercasing, IDNA conversion or validation. Pass it a hostname already normalized by `new URL(...)`.
+With `extractHostname: false`, the input is used as given except for trailing dots, which are stripped: no lower-casing, percent-decoding, IDNA conversion or validation.
 
 ## Contributors
 
