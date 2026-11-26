@@ -19,7 +19,7 @@
 6. Continuously updated version of the public suffix list
 7. **TypeScript**, ships with `umd`, `esm`, `cjs` bundles and _type definitions_
 8. Small bundles and small memory footprint
-9. Battle tested: full test coverage and production use
+9. Battle tested: extensive test suite and production use
 
 ⚠️ If you are migrating to `tldts` from another library like `psl`, make sure to check [the migration section](#migrating-from-other-libraries).
 
@@ -42,6 +42,7 @@ $ npx tldts 'http://www.writethedocs.org/conf/eu/2017/'
   "isIcann": true,
   "isIp": false,
   "isPrivate": false,
+  "isSpecialUse": null,
   "publicSuffix": "org",
   "subdomain": "www"
 }
@@ -50,7 +51,7 @@ $ npx tldts 'http://www.writethedocs.org/conf/eu/2017/'
 Or from the command-line in batch:
 
 ```js
-$ echo "http://www.writethedocs.org/\nhttps://example.com" | npx tldts
+$ printf 'http://www.writethedocs.org/\nhttps://example.com\n' | npx tldts
 {
   "domain": "writethedocs.org",
   "domainWithoutSuffix": "writethedocs",
@@ -58,6 +59,7 @@ $ echo "http://www.writethedocs.org/\nhttps://example.com" | npx tldts
   "isIcann": true,
   "isIp": false,
   "isPrivate": false,
+  "isSpecialUse": null,
   "publicSuffix": "org",
   "subdomain": "www"
 }
@@ -68,6 +70,7 @@ $ echo "http://www.writethedocs.org/\nhttps://example.com" | npx tldts
   "isIcann": true,
   "isIp": false,
   "isPrivate": false,
+  "isSpecialUse": null,
   "publicSuffix": "com",
   "subdomain": ""
 }
@@ -86,6 +89,7 @@ parse('http://www.writethedocs.org/conf/eu/2017/');
 //   isIcann: true,
 //   isIp: false,
 //   isPrivate: false,
+//   isSpecialUse: null,
 //   publicSuffix: 'org',
 //   subdomain: 'www' }
 ```
@@ -95,8 +99,6 @@ Modern _ES6 modules import_ is also supported:
 ```js
 import { parse } from 'tldts';
 ```
-
-Alternatively, you can try it _directly in your browser_ here: https://npm.runkit.com/tldts
 
 Check [README.md](/packages/tldts/README.md) for more details about the API.
 
@@ -142,7 +144,7 @@ TL;DR—here is a quick overview of how to use `tldts` to match the default beha
 | ------- | ------------------------------------------------------------------------------------ |
 | `tldts` | `tldts.getDomain('spark-public.s3.amazonaws.com', { allowPrivateDomains: true })`    |
 | `psl`   | `psl.get('spark-public.s3.amazonaws.com')`                                           |
-| Note    | Using specific functions like `getDomain` are more efficient then relying on `parse` |
+| Note    | Using specific functions like `getDomain` are more efficient than relying on `parse` |
 
 |         | Getting the Public Suffix                                                               |
 | ------- | --------------------------------------------------------------------------------------- |
@@ -160,12 +162,12 @@ libraries like `psl` has to do with which suffixes are considered by default.
 The default for `tldts` is to **only consider the ICANN section** and ignore the
 Private section.
 
-Consider this example using the unmaintained `psl` library:
+Consider this example using the `psl` library:
 
 ```js
 const psl = require('psl');
 
-psl.parse('https://spark-public.s3.amazonaws.com/dataanalysis/loansData.csv');
+psl.parse('spark-public.s3.amazonaws.com');
 // {
 //   input: 'spark-public.s3.amazonaws.com',
 //   tld: 's3.amazonaws.com', <<< Public Suffix is from Private section
@@ -189,6 +191,7 @@ parse('spark-public.s3.amazonaws.com');
 //   isIcann: true,
 //   isIp: false,
 //   isPrivate: false,
+//   isSpecialUse: null,
 //   publicSuffix: 'com', <<< By default, use Public Suffix from ICANN section
 //   subdomain: 'spark-public.s3'
 // }
@@ -207,6 +210,7 @@ parse('spark-public.s3.amazonaws.com', { allowPrivateDomains: true });
 //   isIcann: false,
 //   isIp: false,
 //   isPrivate: true,
+//   isSpecialUse: null,
 //   publicSuffix: 's3.amazonaws.com', <<< Private Public Suffix is used
 //   subdomain: ''
 // }
@@ -228,7 +232,7 @@ parse('https://spark-public.s3.amazonaws.com/dataanalysis/loansData.csv', {
 
 `tldts` offers dedicated methods to extract the Public Suffix, domain,
 subdomain, etc. without having to rely on the more generic `parse` function.
-This is also _more efficient_ than calling `parse`, because less work as to be
+This is also _more efficient_ than calling `parse`, because less work has to be
 done.
 
 ```js
@@ -283,9 +287,5 @@ This project would not be possible without the amazing Mozilla's
 
 [MIT License](LICENSE).
 
-[badge-ci]: https://secure.travis-ci.org/remusao/tldts.svg?branch=master
-[badge-downloads]: https://img.shields.io/npm/dm/tldts.svg
 [public suffix list]: https://publicsuffix.org/list/
-[list the recent changes]: https://github.com/publicsuffix/list/commits/master
-[changes Atom Feed]: https://github.com/publicsuffix/list/commits/master.atom
 [public suffix]: https://publicsuffix.org/learn/

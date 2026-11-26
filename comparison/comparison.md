@@ -1,5 +1,12 @@
 # Comparison With Other Libraries
 
+> **Outdated**: this comparison was measured in 2019 with Node.js 11, and its
+> figures no longer hold (tldts now runs `getDomain` at about 10 million calls
+> per second on Node 26). See the
+> [benchmark chart](https://github.com/remusao/tldts#readme) for current figures.
+> The feature matrix is also dated: tldts does no IDNA mapping (hostnames are
+> matched as written).
+
 There are a few libraries out there allowing you to parse a hostname into
 its top-level domain, etc. A common trait is that they all rely on the
 [public suffix list](https://publicsuffix.org/list/) project which

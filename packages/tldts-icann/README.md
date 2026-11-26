@@ -12,7 +12,7 @@
 6. Continuously updated version of the public suffix list
 7. **TypeScript**, ships with `umd`, `esm`, `cjs` bundles and _type definitions_
 8. Small bundles and small memory footprint
-9. Battle tested: full test coverage and production use
+9. Battle tested: extensive test suite and production use
 
 # Install
 
@@ -32,7 +32,10 @@ parse('http://www.writethedocs.org/conf/eu/2017/');
 // { domain: 'writethedocs.org',
 //   domainWithoutSuffix: 'writethedocs',
 //   hostname: 'www.writethedocs.org',
+//   isIcann: true,
 //   isIp: false,
+//   isPrivate: false,
+//   isSpecialUse: null,
 //   publicSuffix: 'org',
 //   subdomain: 'www' }
 ```
@@ -43,8 +46,6 @@ Modern _ES6 modules import_ is also supported:
 import { parse } from 'tldts-icann';
 ```
 
-Alternatively, you can try it _directly in your browser_ here: https://npm.runkit.com/tldts
-
 # API
 
 - `tldts.parse(url | hostname, options)`
@@ -52,7 +53,7 @@ Alternatively, you can try it _directly in your browser_ here: https://npm.runki
 - `tldts.getDomain(url | hostname, options)`
 - `tldts.getFullDomain(url | hostname, options)`
 - `tldts.getPublicSuffix(url | hostname, options)`
-- `tldts.getSubdomain(url, | hostname, options)`
+- `tldts.getSubdomain(url | hostname, options)`
 - `tldts.getDomainWithoutSuffix(url | hostname, options)`
 
 The behavior of `tldts` can be customized using an `options` argument for all
@@ -97,26 +98,21 @@ tldts.parse('https://spark-public.s3.amazonaws.com/dataanalysis/loansData.csv');
 // { domain: 'amazonaws.com',
 //   domainWithoutSuffix: 'amazonaws',
 //   hostname: 'spark-public.s3.amazonaws.com',
+//   isIcann: true,
 //   isIp: false,
+//   isPrivate: false,
+//   isSpecialUse: null,
 //   publicSuffix: 'com',
 //   subdomain: 'spark-public.s3' }
-
-tldts.parse(
-  'https://spark-public.s3.amazonaws.com/dataanalysis/loansData.csv',
-  { allowPrivateDomains: true },
-);
-// { domain: 'spark-public.s3.amazonaws.com',
-//   domainWithoutSuffix: 'spark-public',
-//   hostname: 'spark-public.s3.amazonaws.com',
-//   isIp: false,
-//   publicSuffix: 's3.amazonaws.com',
-//   subdomain: '' }
 
 tldts.parse('gopher://domain.unknown/');
 // { domain: 'domain.unknown',
 //   domainWithoutSuffix: 'domain',
 //   hostname: 'domain.unknown',
+//   isIcann: false,
 //   isIp: false,
+//   isPrivate: false,
+//   isSpecialUse: null,
 //   publicSuffix: 'unknown',
 //   subdomain: '' }
 
@@ -124,7 +120,10 @@ tldts.parse('https://192.168.0.0'); // IPv4
 // { domain: null,
 //   domainWithoutSuffix: null,
 //   hostname: '192.168.0.0',
+//   isIcann: null,
 //   isIp: true,
+//   isPrivate: null,
+//   isSpecialUse: null,
 //   publicSuffix: null,
 //   subdomain: null }
 
@@ -132,7 +131,10 @@ tldts.parse('https://[::1]'); // IPv6
 // { domain: null,
 //   domainWithoutSuffix: null,
 //   hostname: '::1',
+//   isIcann: null,
 //   isIp: true,
+//   isPrivate: null,
+//   isSpecialUse: null,
 //   publicSuffix: null,
 //   subdomain: null }
 
@@ -140,20 +142,25 @@ tldts.parse('tldts@emailprovider.co.uk'); // email
 // { domain: 'emailprovider.co.uk',
 //   domainWithoutSuffix: 'emailprovider',
 //   hostname: 'emailprovider.co.uk',
+//   isIcann: true,
 //   isIp: false,
+//   isPrivate: false,
+//   isSpecialUse: null,
 //   publicSuffix: 'co.uk',
 //   subdomain: '' }
 ```
 
-| Property Name         | Type   | Description                                     |
-| :-------------------- | :----- | :---------------------------------------------- |
-| `hostname`            | `str`  | `hostname` of the input extracted automatically |
-| `domain`              | `str`  | Domain (tld + sld)                              |
-| `domainWithoutSuffix` | `str`  | Domain without public suffix                    |
-| `subdomain`           | `str`  | Sub domain (what comes after `domain`)          |
-| `publicSuffix`        | `str`  | Public Suffix (tld) of `hostname`               |
-| `isIP`                | `bool` | Is `hostname` an IP address?                    |
-| `isSpecialUse`        | `bool` | Is `hostname` an IANA special-use domain?       |
+| Property Name         | Type   | Description                                       |
+| :-------------------- | :----- | :------------------------------------------------ |
+| `hostname`            | `str`  | `hostname` of the input extracted automatically   |
+| `domain`              | `str`  | Registrable domain (public suffix + one label)    |
+| `domainWithoutSuffix` | `str`  | Domain without public suffix                      |
+| `subdomain`           | `str`  | Subdomain (what comes before `domain`)            |
+| `publicSuffix`        | `str`  | Public Suffix (tld) of `hostname`                 |
+| `isIcann`             | `bool` | Does TLD come from ICANN part of the list         |
+| `isPrivate`           | `bool` | Does TLD come from a private `extraSuffixes` rule |
+| `isIp`                | `bool` | Is `hostname` an IP address?                      |
+| `isSpecialUse`        | `bool` | Is `hostname` an IANA special-use domain?         |
 
 ## Single purpose methods
 
@@ -270,16 +277,16 @@ getPublicSuffix('tld.is.unknown'); // returns `unknown`
 
 ## Retrieving subdomain of `localhost` and custom hostnames
 
-`tldts` methods `getDomain` and `getSubdomain` are designed to **work only with _known and valid_ TLDs**.
-This way, you can trust what a domain is.
-
-`localhost` is a valid hostname but not a TLD. You can pass additional options to each method exposed by `tldts`:
+As in the Public Suffix List, a top-level label that the list does not know
+(such as `localhost` or `unknown`) is a public suffix of its own, so `localhost`
+has no domain and `vhost.localhost` is a domain without subdomain. To treat a
+host as a registrable domain instead, list it in `validHosts`:
 
 ```js
 const tldts = require('tldts-icann');
 
 tldts.getDomain('localhost'); // returns null
-tldts.getSubdomain('vhost.localhost'); // returns null
+tldts.getSubdomain('vhost.localhost'); // returns ''
 
 tldts.getDomain('localhost', { validHosts: ['localhost'] }); // returns 'localhost'
 tldts.getSubdomain('vhost.localhost', { validHosts: ['localhost'] }); // returns 'vhost'
@@ -310,26 +317,21 @@ If you keep `tldts` updated, the lists should be up-to-date as well!
 
 # Performance
 
-`tldts` is the _fastest JavaScript library_ available for parsing hostnames. It is able to parse _millions of inputs per second_ (typically 2-3M depending on your hardware and inputs). It also offers granular options to fine-tune the behavior and performance of the library depending on the kind of inputs you are dealing with (e.g.: if you know you only manipulate valid hostnames you can disable the hostname extraction step with `{ extractHostname: false }`).
+`tldts` is the _fastest full-featured JavaScript library_ for parsing hostnames. It parses _millions of inputs per second_ (about 6 to 12 million on Node 26 and an Apple M4, depending on the inputs). It also offers granular options to fine-tune the behavior and performance of the library depending on the kind of inputs you are dealing with (e.g.: if you know you only manipulate valid hostnames you can disable the hostname extraction step with `{ extractHostname: false }`).
 
-Please see [this detailed comparison](./comparison/comparison.md) with other available libraries.
+See the [benchmark chart](https://github.com/remusao/tldts#readme) comparing it with other libraries.
 
 ## Contributors
 
 `tldts` is based upon the excellent `tld.js` library and would not exist without
-the many contributors who worked on the project:
-<a href="graphs/contributors"><img src="https://opencollective.com/tldjs/contributors.svg?width=890" /></a>
+the [many contributors](https://github.com/remusao/tldts/graphs/contributors) who worked on the project.
 
 This project would not be possible without the amazing Mozilla's
 [public suffix list][]. Thank you for your hard work!
 
 # License
 
-[MIT License](LICENSE).
+[MIT License](https://github.com/remusao/tldts/blob/master/LICENSE).
 
-[badge-ci]: https://secure.travis-ci.org/remusao/tldts.svg?branch=master
-[badge-downloads]: https://img.shields.io/npm/dm/tldts.svg
 [public suffix list]: https://publicsuffix.org/list/
-[list the recent changes]: https://github.com/publicsuffix/list/commits/master
-[changes Atom Feed]: https://github.com/publicsuffix/list/commits/master.atom
 [public suffix]: https://publicsuffix.org/learn/
