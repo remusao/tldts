@@ -1,169 +1,84 @@
-# Comparison With Other Libraries
+# Comparison with other libraries
 
-> **Outdated**: this comparison was measured in 2019 with Node.js 11, and its
-> figures no longer hold (tldts now runs `getDomain` at about 10 million calls
-> per second on Node 26). See the
-> [benchmark chart](https://github.com/remusao/tldts#readme) for current figures.
-> The feature matrix is also dated: tldts does no IDNA mapping (hostnames are
-> matched as written).
+How `tldts` compares with the other JavaScript libraries that split hostnames
+into public suffix, domain and subdomain using the
+[Public Suffix List](https://publicsuffix.org/list/).
 
-There are a few libraries out there allowing you to parse a hostname into
-its top-level domain, etc. A common trait is that they all rely on the
-[public suffix list](https://publicsuffix.org/list/) project which
-maintains a list of all public suffixes.
+Measured 2026-11-23 on Node 26.13.1, Apple M4, median of 5 runs. Versions: tldts 7.5.5, tldts-icann 7.5.5, tldts-experimental 7.5.5, psl 1.15.0, tldjs 2.3.2, parse-domain 8.3.0, tld-extract 2.1.0, @gorhill/publicsuffixlist 3.0.1, haraka-tld 1.3.4.
 
-Nonetheless, the features and performance characteristics of the
-libraries available in the JavaScript ecosystem vary a lot. Some
-libraries allow to parse URLs, som e require a hostname as input, etc.
+In short:
 
-This document aims at comparing the most popular libraries available along
-several axes:
+- **Speed**: on hostnames, `tldts` is 3 to 5 times faster than `tldjs` and
+  `tld-extract`, and 11 to 19 times faster than `psl`; on full URLs, 13 to 15
+  times faster than `tldjs` and `tld-extract` (the others take no URLs). Only
+  `@gorhill/publicsuffixlist` is faster on hostnames, but it takes no URLs, gives
+  no subdomain, does not detect IP addresses, and needs the list shipped and
+  loaded separately (334 KB, 74 KB with brotli).
+- **Correctness**: `tldts` passes every Public Suffix List test case and gives
+  no domain for IP addresses.
+- **Size**: `tldts-icann` (ICANN section only) is the smallest bundle with its
+  list once compressed; `tldts-experimental` starts up fastest.
 
-1. Features
-2. Performance
-3. Loading time
-4. Memory used
+## Features
 
-Libraries (with approximate number of downloads per week from NPM):
+| Library                   | URLs | IP addresses | TypeScript types | Browsers |
+| :------------------------ | :--: | :----------: | :--------------: | :------: |
+| **tldts** (all three)     | yes  |     yes      |     built in     |   yes    |
+| psl                       |  no  |      no      |     built in     |   yes    |
+| tldjs                     | yes  |     yes      |  `@types/tldjs`  |   yes    |
+| parse-domain              |  no  |     yes      |     built in     |   yes    |
+| tld-extract               | yes  |     yes      |        no        |    no    |
+| @gorhill/publicsuffixlist |  no  |      no      |        no        |   yes    |
+| haraka-tld                |  no  |     yes      |        no        |    no    |
 
-- psl: https://www.npmjs.com/package/psl (4.7M/w)
-- tld.js: https://www.npmjs.com/package/tldjs (174k/w)
-- parse-domain: https://www.npmjs.com/package/parse-domain (44k/w)
-- haraka-tld: https://www.npmjs.com/package/haraka-tld (271/w)
-- tldts: https://www.npmjs.com/package/tldts (240/w)
-- uBlock's publicsuffixlist.js: https://github.com/gorhill/uBlock/blob/master/src/lib/publicsuffixlist.js
+"IP addresses" means that IP addresses get no domain; "Browsers" means that the
+package bundles for the browser (`tld-extract` and `haraka-tld` import Node
+built-ins).
 
-**DISCLAIMER**:
+## Throughput
 
-- All measurements were performed using Node.js 11.6.0 (latest at the time of writing).
-- Measurements were performed on a X1 Carbon 2016, i7 U6600 with 16GB of RAM.
-- These are micro-benchmarks which might not reflect real use-cases although I
-  tried to get as close as possible.
+Millions of calls per second (higher is better), each library with its default options; — means the library has no such function or does not take URLs.
 
-## Feature Matrix
+| Library                   | `getDomain` (`.com`-like) | `getDomain` (`.co.uk`-like) | `getDomain` (full URLs) | `getSubdomain` | `getPublicSuffix` |
+| :------------------------ | ------------------------: | --------------------------: | ----------------------: | -------------: | ----------------: |
+| **tldts**                 |                      10.6 |                         7.9 |                     6.8 |            9.3 |              13.1 |
+| **tldts-icann**           |                      11.7 |                         8.3 |                     7.0 |            9.6 |              14.3 |
+| **tldts-experimental**    |                      11.3 |                         6.9 |                     6.8 |            9.7 |              13.7 |
+| psl                       |                       0.7 |                         0.7 |                       — |            0.7 |               0.7 |
+| tldjs                     |                       2.6 |                         2.9 |                     0.5 |            2.5 |               2.8 |
+| parse-domain              |                     0.005 |                       0.003 |                       — |          0.005 |             0.005 |
+| tld-extract               |                       2.4 |                         2.4 |                     0.5 |            2.4 |               2.4 |
+| @gorhill/publicsuffixlist |                      11.2 |                        13.7 |                       — |              — |              11.2 |
+| haraka-tld                |                       0.8 |                         0.9 |                       — |              — |                 — |
 
-| Library                 | IDNA support | URLs support | IP support | getDomain | getPublicSuffix | ICANN/Private | Ships lists |
-| :---------------------- | -----------: | -----------: | ---------: | --------: | --------------: | ------------: | ----------: |
-| **tldt**                |            X |            X |          X |         X |               X |             X |           X |
-| tld.js                  |            X |            X |          X |         X |               X |             X |           X |
-| psl                     |            X |              |            |         X |               X |               |           X |
-| parse-domain            |            X |            X |            |         X |               X |             X |           X |
-| haraka-tld              |            X |            X |            |         X |               X |               |           X |
-| uBlock publicsuffixlist |            ? |              |            |         X |               X |               |             |
+## Correctness
 
-# Memory Usage
+Share of cases passed (higher is better).
 
-Here we try to estimate the memory used by each library. The
-measurements are done using the `./comparison/bench_memory.js` script,
-which will load each file ten times and measure the average memory usage
-before and after GC using `process.memoryUsage()`. The result are then
-compared to a reference memory usage computed in the same way using
-`noop_test.js` which does not import anything.
+| Library                   | Public Suffix List test cases | IP addresses (no domain) |
+| :------------------------ | ----------------------------: | -----------------------: |
+| **tldts**                 |                          100% |                     100% |
+| **tldts-icann**           |                          100% |                     100% |
+| **tldts-experimental**    |                          100% |                     100% |
+| psl                       |                          100% |                      40% |
+| tldjs                     |                          100% |                     100% |
+| parse-domain              |                           83% |                     100% |
+| tld-extract               |                           83% |                     100% |
+| @gorhill/publicsuffixlist |                           94% |                      40% |
+| haraka-tld                |                           96% |                     100% |
 
-| Library                |  Before GC | After GC |
-| :--------------------- | ---------: | -------: |
-| **tldts-experimental** |      461KB |   229 KB |
-| parse-domain           |   2.579 MB |  1.310MB |
-| psl                    |   2.199 MB |  1.537MB |
-| tldjs                  |   2.621 MB |  1.714MB |
-| tldts                  |   3.094 MB |  1.792MB |
-| ublock publicsuffix    | 4.529 MB\* |  2.399MB |
-| haraka-tld             |   4.405 MB |  2.595MB |
+## Size, start-up and memory
 
-(\*) The memory of uBlock cannot be estimated correctly as for this
-benchmarks the lists were inlined in the source code, which is not how
-it's used in production.
+Whole package bundled with esbuild for the browser, minified; start-up is the import plus a first call; memory is the heap used once loaded (lower is better).
 
-# Performance Matrix
-
-Here we measure the performance of three common operations performed with a
-domain parsing library: getting the public suffix of a hostname, getting the
-domain (tld + sld) and getting the subdomain.
-
-A few notes about this benchmark:
-
-- The inputs used are always already valid hostnames (no URLs, although some
-  libraries support it)
-- The selection of hostnames can be seen in `./comparison/bench_performance.js`
-  and was selected to contain a mix of non-existing suffixes, ICANN rules,
-  private rules as well as wildcards and exceptions.
-- All hostnames were ASCII (puny-encoded if needed before-hand)
-- All libraries were used in their default setup (no option given, with the
-  exception of `tldts-no-parse` which runs `tldts` disabling the parsing phase
-  and assuming that the input is already a valid hostname).
-
-The results are expressed in terms of operations per second (where each
-operation is calling the function once on a hostname).
-
-| Library                | getPublicSuffix |     getDomain | getSubdomain |
-| :--------------------- | --------------: | ------------: | -----------: |
-| **tldts-experimental** |       1_898_446 |     1_690_572 |    1_615_166 |
-| tldts no parsing       |       1_780_469 |     1_515_703 |    1_502_692 |
-| **tldts**              |   **1_280_063** | **1_134_956** |    1_125_362 |
-| tld.js                 |       1_141_414 |     1_049_180 |    1_125_362 |
-| ublock publicsuffix    |         620_816 |       567_664 |            ? |
-| parse-domain           |         554_355 |       528_217 |      551_008 |
-| haraka-tld             |               ? |       105_321 |            ? |
-| psl                    |           1_654 |         1_693 |        1_673 |
-
-Here we see that the performance varies a lot between libraries, for the same
-operations. `tldts` is almost **1000** faster than `psl`, which is the most
-popular library.
-
-# Loading Time
-
-One point of comparison which can be important in some contexts is the loading
-time of the bundle itself (or time it takes to parse the code and initialize
-it). It can have a big impact if you use the library on very slow devices (like
-mobiles) and here again, not all the libraries are equal.
-
-The benchmark code can be found in `./comparison/bench_startup.sh`. It measures
-the time it takes to import each of the libraries. The measurements are
-performed using the [bench](https://hackage.haskell.org/package/bench) CLI,
-looking at the `mean` time returned for each.
-
-Note that this benchmark was performed using the cjs bundle. The
-performance might be different in another environment or different
-bundle (e.g.: UMD in a browser).
-
-| Library                | Mean (ms) |
-| :--------------------- | --------: |
-| Ref (no `require`)     |     48.21 |
-| **tldts-experimental** | **47.93** |
-| psl                    |     53.77 |
-| tld.js                 |     58.74 |
-| parse-domain           |     61.96 |
-| tldts                  |     64.48 |
-| ublock                 |     78.05 |
-| haraka-tld             |     84.93 |
-
-Note that some libraries like `ublock` or `haraka-tld` perform some form of parsing
-of the rules at loading-time, which incurs an initial cost when importing the
-library.
-
-# Bundles Matrix
-
-Comparison of bundle sizes, when applicable (not all libraries provide bundles):
-
-| Library                |    Normal | Minified | Gzipped |
-| :--------------------- | --------: | -------: | ------: |
-| **tldts-experimental** | **100KB** | **94KB** |    38KB |
-| tldts                  |     140KB | **95KB** |    37KB |
-| psl                    |     138KB |    122KB |    39KB |
-| tld.js                 |     209KB |    141KB |    40KB |
-| parse-domain           |         ? |        ? |       ? |
-| ublock                 |         ? |        ? |       ? |
-| haraka-tld             |         ? |        ? |       ? |
-
-# Dependencies Matrix
-
-Here is a comparison of dependencies for each library:
-
-| Library      | Dependencies |
-| :----------- | :----------- |
-| **tldts**    | (none)       |
-| psl          | punycode     |
-| tld.js       | punycode     |
-| ublock       | punycode     |
-| haraka-tld   | punycode     |
-| parse-domain | ?            |
+| Library                   |  Minified |  gzip | brotli | Start-up | Memory | Dependencies  |
+| :------------------------ | --------: | ----: | -----: | -------: | -----: | :------------ |
+| **tldts**                 |    133 KB | 47 KB |  41 KB |   3.1 ms | 1.2 MB | `tldts-core`  |
+| **tldts-icann**           |     87 KB | 31 KB |  27 KB |   2.6 ms | 0.8 MB | `tldts-core`  |
+| **tldts-experimental**    |    109 KB | 50 KB |  36 KB |   1.9 ms | 0.8 MB | `tldts-core`  |
+| psl                       |    157 KB | 43 KB |  36 KB |   8.0 ms | 1.9 MB | `punycode`    |
+| tldjs                     |    218 KB | 62 KB |  54 KB |  11.0 ms | 3.8 MB | `punycode`    |
+| parse-domain              |     87 KB | 35 KB |  32 KB |  11.0 ms | 3.7 MB | `is-ip`       |
+| tld-extract               | Node only |     — |      — |   3.6 ms | 1.2 MB | none          |
+| @gorhill/publicsuffixlist |      6 KB |  2 KB |   2 KB |   7.5 ms | 0.1 MB | none          |
+| haraka-tld                | Node only |     — |      — |  15.8 ms | 2.6 MB | `punycode.js` |
