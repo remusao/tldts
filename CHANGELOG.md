@@ -1,3 +1,16 @@
+# v7.6.3 (Sat Nov 28 2026)
+
+#### :scroll: Update Public Suffix List
+
+- `tldts-experimental`, `tldts`
+  - Update upstream public suffix list [#2803](https://github.com/remusao/tldts/pull/2803) ([@remusao](https://github.com/remusao))
+
+#### Authors: 1
+
+- Rémi ([@remusao](https://github.com/remusao))
+
+---
+
 # v7.6.2 (Fri Nov 27 2026)
 
 #### :scroll: Update Public Suffix List
