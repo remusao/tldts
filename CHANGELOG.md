@@ -1,3 +1,21 @@
+# v7.6.6 (Sun Dec 06 2026)
+
+#### :scroll: Update Public Suffix List
+
+- `tldts-experimental`, `tldts`
+  - Update upstream public suffix list [#2814](https://github.com/remusao/tldts/pull/2814) ([@remusao](https://github.com/remusao))
+
+#### :nut_and_bolt: Dependencies
+
+- build(deps): bump terser from 5.51.2 to 5.51.4 [#2813](https://github.com/remusao/tldts/pull/2813) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+
+#### Authors: 2
+
+- [@dependabot[bot]](https://github.com/dependabot[bot])
+- Rémi ([@remusao](https://github.com/remusao))
+
+---
+
 # v7.6.5 (Sun Dec 06 2026)
 
 #### :scroll: Update Public Suffix List
