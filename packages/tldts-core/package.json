@@ -1,6 +1,6 @@
 {
   "name": "tldts-core",
-  "version": "7.6.4",
+  "version": "7.6.5",
   "description": "tldts core primitives (internal module)",
   "author": {
     "name": "Rémi Berson"
