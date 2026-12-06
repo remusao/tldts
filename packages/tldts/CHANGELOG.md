@@ -1,3 +1,15 @@
+# v7.6.5 (Sun Dec 06 2026)
+
+#### :scroll: Update Public Suffix List
+
+- Update upstream public suffix list [#2809](https://github.com/remusao/tldts/pull/2809) ([@remusao](https://github.com/remusao))
+
+#### Authors: 1
+
+- Rémi ([@remusao](https://github.com/remusao))
+
+---
+
 # v7.6.4 (Mon Nov 30 2026)
 
 #### :scroll: Update Public Suffix List

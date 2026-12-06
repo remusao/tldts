@@ -1,3 +1,24 @@
+# v7.6.5 (Sun Dec 06 2026)
+
+#### :scroll: Update Public Suffix List
+
+- `tldts-experimental`, `tldts`
+  - Update upstream public suffix list [#2809](https://github.com/remusao/tldts/pull/2809) ([@remusao](https://github.com/remusao))
+
+#### :nut_and_bolt: Dependencies
+
+- build(deps-dev): bump eslint from 10.15.0 to 10.16.0 [#2806](https://github.com/remusao/tldts/pull/2806) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+- build(deps-dev): bump eslint-config-prettier from 10.1.8 to 10.1.9 [#2807](https://github.com/remusao/tldts/pull/2807) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+- build(deps-dev): bump rollup from 4.68.8 to 4.69.1 [#2811](https://github.com/remusao/tldts/pull/2811) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+- build(deps): bump cross-spawn from 7.0.6 to 7.1.2 [#2812](https://github.com/remusao/tldts/pull/2812) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+
+#### Authors: 2
+
+- [@dependabot[bot]](https://github.com/dependabot[bot])
+- Rémi ([@remusao](https://github.com/remusao))
+
+---
+
 # v7.6.4 (Mon Nov 30 2026)
 
 #### :scroll: Update Public Suffix List
