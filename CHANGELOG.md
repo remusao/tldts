@@ -1,3 +1,25 @@
+# v7.6.7 (Fri Dec 11 2026)
+
+#### :scroll: Update Public Suffix List
+
+- `tldts-experimental`, `tldts`
+  - Update upstream public suffix list [#2815](https://github.com/remusao/tldts/pull/2815) ([@remusao](https://github.com/remusao))
+
+#### :nut_and_bolt: Dependencies
+
+- build(deps-dev): bump globals from 17.14.0 to 17.15.0 [#2817](https://github.com/remusao/tldts/pull/2817) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+- build(deps-dev): bump prettier from 3.10.1 to 3.10.2 [#2818](https://github.com/remusao/tldts/pull/2818) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+- build(deps-dev): bump rollup from 4.69.1 to 4.70.0 [#2819](https://github.com/remusao/tldts/pull/2819) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+- build(deps-dev): bump @rollup/plugin-terser from 1.0.2 to 1.1.0 [#2820](https://github.com/remusao/tldts/pull/2820) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+- build(deps): bump actions/setup-node from 7.1.0 to 7.2.0 [#2821](https://github.com/remusao/tldts/pull/2821) ([@dependabot[bot]](https://github.com/dependabot[bot]))
+
+#### Authors: 2
+
+- [@dependabot[bot]](https://github.com/dependabot[bot])
+- Rémi ([@remusao](https://github.com/remusao))
+
+---
+
 # v7.6.6 (Sun Dec 06 2026)
 
 #### :scroll: Update Public Suffix List
