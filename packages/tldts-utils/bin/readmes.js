@@ -47,12 +47,14 @@ function forPackage(name, title, intro) {
   text = replace(text, 'npm install tldts\n', `npm install ${name}\n`);
   text = replace(text, "require('tldts')", `require('${name}')`, true);
   text = replace(text, "from 'tldts'", `from '${name}'`, true);
-  // Only the tldts package ships the command-line interface.
-  text = replace(
-    text,
-    'On the command line, `npx tldts <url>` prints the `parse` result as JSON.\nWithout an argument, it reads URLs from standard input, one per line.\n\n',
-    '',
-  );
+  // Only the tldts package ships the command-line interface: drop its examples,
+  // from their introduction up to the next section.
+  const cli = text.indexOf('From the command line, `npx tldts`');
+  const api = text.indexOf('\n# API\n', cli);
+  if (cli === -1 || api === -1) {
+    throw new Error('no command-line examples before "# API" in README.md');
+  }
+  text = text.slice(0, cli) + text.slice(api + 1);
   return text;
 }
 

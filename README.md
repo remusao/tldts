@@ -49,8 +49,29 @@ parse('https://www.example.co.uk/path');
 // }
 ```
 
-On the command line, `npx tldts <url>` prints the `parse` result as JSON.
-Without an argument, it reads URLs from standard input, one per line.
+From the command line, `npx tldts` prints the `parse` result as JSON:
+
+```bash
+npx tldts 'https://www.example.co.uk/path'
+# {
+#   "domain": "example.co.uk",
+#   "domainWithoutSuffix": "example",
+#   "hostname": "www.example.co.uk",
+#   "isIcann": true,
+#   "isIp": false,
+#   "isPrivate": false,
+#   "isSpecialUse": null,
+#   "publicSuffix": "co.uk",
+#   "subdomain": "www"
+# }
+```
+
+Without an argument, it reads URLs from standard input, one per line, and prints
+a result for each:
+
+```bash
+cat urls.txt | npx tldts
+```
 
 # API
 
