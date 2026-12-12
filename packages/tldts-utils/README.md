@@ -1,3 +1,4 @@
 # `tldts-utils`
 
-> Common utils used internally in tldts to parse public suffix rules and update internal data structures.
+> Internal tools of tldts: they parse the Public Suffix List, build the data
+> structures each package ships, and write the package READMEs.

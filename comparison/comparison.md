@@ -1,23 +1,24 @@
 # Comparison with other libraries
 
 How `tldts` compares with the other JavaScript libraries that split hostnames
-into public suffix, domain and subdomain using the
+into public suffix, domain and subdomain with the
 [Public Suffix List](https://publicsuffix.org/list/).
 
-Measured 2026-11-23 on Node 26.13.1, Apple M4, median of 5 runs. Versions: tldts 7.5.5, tldts-icann 7.5.5, tldts-experimental 7.5.5, psl 1.15.0, tldjs 2.3.2, parse-domain 8.3.0, tld-extract 2.1.0, @gorhill/publicsuffixlist 3.0.1, haraka-tld 1.3.4.
+Measured on 2026-11-23 with Node 26.13.1 on an Apple M4, taking the median of 5
+runs. Versions: tldts 7.5.5, tldts-icann 7.5.5, tldts-experimental 7.5.5, psl 1.15.0, tldjs 2.3.2, parse-domain 8.3.0, tld-extract 2.1.0, @gorhill/publicsuffixlist 3.0.1, haraka-tld 1.3.4.
 
 In short:
 
 - **Speed**: on hostnames, `tldts` is 3 to 5 times faster than `tldjs` and
-  `tld-extract`, and 11 to 19 times faster than `psl`; on full URLs, 13 to 15
-  times faster than `tldjs` and `tld-extract` (the others take no URLs). Only
-  `@gorhill/publicsuffixlist` is faster on hostnames, but it takes no URLs, gives
-  no subdomain, does not detect IP addresses, and needs the list shipped and
-  loaded separately (334 KB, 74 KB with brotli).
+  `tld-extract`, and 11 to 19 times faster than `psl`. On full URLs, it is 13 to
+  15 times faster than `tldjs` and `tld-extract`; the others don't take URLs.
+  Only `@gorhill/publicsuffixlist` is faster on hostnames, but it takes no URLs,
+  gives no subdomain, doesn't detect IP addresses, and needs the list shipped
+  and loaded separately (334 KB, or 74 KB with brotli).
 - **Correctness**: `tldts` passes every Public Suffix List test case and gives
   no domain for IP addresses.
-- **Size**: `tldts-icann` (ICANN section only) is the smallest bundle with its
-  list once compressed; `tldts-experimental` starts up fastest.
+- **Size**: once compressed, `tldts-icann` (ICANN section only) is the smallest
+  bundle that includes its list, and `tldts-experimental` starts fastest.
 
 ## Features
 
@@ -31,13 +32,14 @@ In short:
 | @gorhill/publicsuffixlist |  no  |      no      |        no        |   yes    |
 | haraka-tld                |  no  |     yes      |        no        |    no    |
 
-"IP addresses" means that IP addresses get no domain; "Browsers" means that the
-package bundles for the browser (`tld-extract` and `haraka-tld` import Node
-built-ins).
+"IP addresses" means that IP addresses get no domain. "Browsers" means that the
+package can be bundled for the browser (`tld-extract` and `haraka-tld` import
+Node built-ins).
 
 ## Throughput
 
-Millions of calls per second (higher is better), each library with its default options; — means the library has no such function or does not take URLs.
+Millions of calls per second, each library with its default options. Higher is
+better. A dash means the library lacks the function or doesn't take URLs.
 
 | Library                   | `getDomain` (`.com`-like) | `getDomain` (`.co.uk`-like) | `getDomain` (full URLs) | `getSubdomain` | `getPublicSuffix` |
 | :------------------------ | ------------------------: | --------------------------: | ----------------------: | -------------: | ----------------: |
@@ -53,7 +55,7 @@ Millions of calls per second (higher is better), each library with its default o
 
 ## Correctness
 
-Share of cases passed (higher is better).
+Share of cases passed. Higher is better.
 
 | Library                   | Public Suffix List test cases | IP addresses (no domain) |
 | :------------------------ | ----------------------------: | -----------------------: |
@@ -69,7 +71,9 @@ Share of cases passed (higher is better).
 
 ## Size, start-up and memory
 
-Whole package bundled with esbuild for the browser, minified; start-up is the import plus a first call; memory is the heap used once loaded (lower is better).
+Each package bundled for the browser with esbuild and minified. Start-up covers
+the import and a first call, and memory is the heap used once loaded. Lower is
+better.
 
 | Library                   |  Minified |  gzip | brotli | Start-up | Memory | Dependencies  |
 | :------------------------ | --------: | ----: | -----: | -------: | -----: | :------------ |

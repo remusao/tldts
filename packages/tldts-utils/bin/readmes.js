@@ -2,11 +2,11 @@
 
 'use strict';
 
-// Writes the README of the tldts, tldts-icann and tldts-experimental packages
+// Writes the READMEs of the tldts, tldts-icann and tldts-experimental packages
 // from the root README.md, so that each npm package page holds the whole guide.
-// tldts gets a copy; the other two get the same guide with their own name and
-// what differs for them. Run it after changing the root README; with --check,
-// it only exits with an error if a package README is not up to date.
+// tldts gets an exact copy; the other two get their own name and a note on what
+// sets them apart. Run it after editing the root README. With --check, it
+// writes nothing and fails if a package README is out of date.
 
 const fs = require('fs');
 const path = require('path');
@@ -14,7 +14,8 @@ const path = require('path');
 const root = path.resolve(__dirname, '../../..');
 const guide = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 
-// Replace `from` (which must occur, exactly once unless `all`) by `to`.
+// Replaces `from` with `to`. `from` must occur exactly once, or at least once
+// with `all`.
 function replace(text, from, to, all = false) {
   const count = text.split(from).length - 1;
   if (count === 0 || (count > 1 && !all)) {
@@ -25,8 +26,8 @@ function replace(text, from, to, all = false) {
   return text.split(from).join(to);
 }
 
-// Replace the body of the section under heading `heading` (up to the next
-// heading of the same or a higher level) by `body`.
+// Replaces the body of the section under `heading`, up to the next heading of
+// the same or a higher level, with `body`.
 function replaceSection(text, heading, body) {
   const start = text.indexOf(`\n${heading}\n`);
   if (start === -1) {
@@ -49,7 +50,7 @@ function forPackage(name, title, intro) {
   // Only the tldts package ships the command-line interface.
   text = replace(
     text,
-    'From the command line, `npx tldts <url>` prints the `parse` result as JSON;\nwithout an argument, it reads one URL per line from standard input.\n\n',
+    'On the command line, `npx tldts <url>` prints the `parse` result as JSON.\nWithout an argument, it reads URLs from standard input, one per line.\n\n',
     '',
   );
   return text;
@@ -61,25 +62,25 @@ function icann() {
     'tldts-icann - Blazing Fast URL Parsing (ICANN section only)',
     `
 \`tldts-icann\` is [\`tldts\`](https://www.npmjs.com/package/tldts) with only the
-ICANN section of the list: the same API, in the smallest bundle (27 KB with
-brotli instead of 41 KB). It knows no private suffix such as \`github.io\`: use
-\`tldts\` if you need them.`,
+ICANN section of the list: the same API in the smallest bundle (27 KB with
+brotli, against 41 KB). It knows none of the private suffixes, such as
+\`github.io\`. If you need them, use \`tldts\`.`,
   );
   text = replace(text, 'ICANN and private suffixes;', 'ICANN suffixes;');
   text = replace(
     text,
-    "Also use the list's private section (`github.io`, `s3.amazonaws.com`, ...): see [private suffixes](#private-suffixes).",
-    'Use the private rules passed in `extraSuffixes`: see [private suffixes](#private-suffixes).',
+    'Also use the private section of the list (`github.io`, `s3.amazonaws.com`, ...). See [private suffixes](#private-suffixes).',
+    'Use the private rules passed in `extraSuffixes`. See [private suffixes](#private-suffixes).',
   );
   text = replaceSection(
     text,
     '## Private suffixes',
     `
-\`tldts-icann\` contains only the ICANN section of the list, not its private
-section, where services such as GitHub Pages or Amazon S3 list the domains under
-which their users get their own sites. So it gives \`github.io\` for
-\`user.github.io\` whatever the options: \`allowPrivateDomains: true\` only enables
-the private rules you pass in \`extraSuffixes\`. To use the private section, use
+\`tldts-icann\` leaves out the private section of the list, which holds the
+domains under which services such as GitHub Pages or Amazon S3 give each user a
+site of their own. It gives \`github.io\` for \`user.github.io\` whatever the
+options: \`allowPrivateDomains: true\` only enables the private rules you pass in
+\`extraSuffixes\`. For the private section, use
 [\`tldts\`](https://www.npmjs.com/package/tldts) with \`allowPrivateDomains: true\`.
 
 \`\`\`js
@@ -91,8 +92,8 @@ getDomain('user.github.io', { allowPrivateDomains: true }); // 'github.io'
     text,
     '# Migrating from `psl`',
     `
-\`psl\` uses the private section of the list by default, which \`tldts-icann\`
-does not contain: to migrate from \`psl\`, use
+\`psl\` uses the private section of the list by default, and \`tldts-icann\`
+doesn't have it. To migrate from \`psl\`, use
 [\`tldts\`](https://www.npmjs.com/package/tldts) with \`allowPrivateDomains: true\`.`,
   );
   return text;
@@ -104,8 +105,9 @@ function experimental() {
     'tldts-experimental - Blazing Fast URL Parsing (experimental)',
     `
 \`tldts-experimental\` is [\`tldts\`](https://www.npmjs.com/package/tldts) with the
-list stored in packed hashes instead of a trie: the same API and the same tests,
-with a different trade-off (see [how it differs](#how-it-differs-from-tldts)).`,
+list stored as packed hashes rather than a trie. It has the same API and passes
+the same tests, but makes a different trade-off: see
+[how it differs](#how-it-differs-from-tldts).`,
   );
   text = replace(
     text,
@@ -113,21 +115,21 @@ with a different trade-off (see [how it differs](#how-it-differs-from-tldts)).`,
     `
 # How it differs from \`tldts\`
 
-The list is stored in packed hashes, a probabilistic data structure. Measured
-against \`tldts\` on Node 26 (Apple M4), \`tldts-experimental\`:
+Packed hashes are a probabilistic data structure. Measured against \`tldts\` on
+Node 26 (Apple M4), \`tldts-experimental\`:
 
-- starts up faster (about 1.9 ms instead of 3.1 ms to import and make a first
-  call) and uses less memory (about 0.8 MB of heap instead of 1.2 MB);
-- is smaller minified (109 KB instead of 133 KB) and with brotli (36 KB instead
-  of 41 KB), but not with gzip (50 KB instead of 47 KB);
-- runs at about the same speed: \`getDomain\` is about 7% faster on hostnames with
-  a single-label suffix such as \`.com\`, and about 13% slower on hostnames with a
-  multi-label suffix such as \`.co.uk\`.
+- starts faster (about 1.9 ms to import and make a first call, against 3.1 ms)
+  and uses less memory (about 0.8 MB of heap, against 1.2 MB);
+- is smaller minified (109 KB, against 133 KB) and with brotli (36 KB, against
+  41 KB), but not with gzip (50 KB, against 47 KB);
+- runs at about the same speed: \`getDomain\` is about 7% faster on hostnames
+  ending in a single-label suffix such as \`.com\`, and about 13% slower on those
+  ending in a multi-label suffix such as \`.co.uk\`.
 
-The drawback is the possibility of rare false positives, as with Bloom filters.
-And since single-label rules (such as \`uk\`) are not stored, a single-label rule
-passed in \`extraSuffixes\` that is also in the list is reported in the section of
-the extra rule.
+The price is a small risk of false positives, as with a Bloom filter. And since
+single-label rules such as \`uk\` are not stored, a single-label rule you pass in
+\`extraSuffixes\` that the list already has is reported in the section of your
+rule.
 
 # Install
 `,

@@ -1,26 +1,28 @@
 # tldts-icann - Blazing Fast URL Parsing (ICANN section only)
 
-`tldts` extracts the hostname, domain, public suffix and subdomain of URLs and
-hostnames, using the [Public Suffix List][public suffix list].
+`tldts` extracts the hostname, domain, public suffix and subdomain from a URL or
+a hostname, using the [Public Suffix List][public suffix list].
 
 `tldts-icann` is [`tldts`](https://www.npmjs.com/package/tldts) with only the
-ICANN section of the list: the same API, in the smallest bundle (27 KB with
-brotli instead of 41 KB). It knows no private suffix such as `github.io`: use
-`tldts` if you need them.
+ICANN section of the list: the same API in the smallest bundle (27 KB with
+brotli, against 41 KB). It knows none of the private suffixes, such as
+`github.io`. If you need them, use `tldts`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/remusao/tldts/master/comparison/bench2/report/charts/readme-hero.dark.svg">
   <img alt="tldts registrable-domain throughput vs popular public-suffix libraries — getDomain operations per second, higher is better" src="https://raw.githubusercontent.com/remusao/tldts/master/comparison/bench2/report/charts/readme-hero.svg" width="840">
 </picture>
 
-> `getDomain` throughput on real-world hostnames with a single-label suffix (such as `.com`), on Node 26 (higher is better). See the [full comparison][comparison].
+> `getDomain` calls per second on real-world hostnames ending in a single-label
+> suffix such as `.com`, on Node 26. Higher is better. More in the
+> [full comparison][comparison].
 
 - **Fast**: about 0.1 µs per call, 3 to 19 times faster than `tldjs`,
   `tld-extract` and `psl`.
 - **Complete**: URLs, hostnames and email addresses; Unicode and punycode; IPv4
   and IPv6 detection; ICANN suffixes; special-use names.
-- **Light**: no third-party dependency, TypeScript types, ESM, CommonJS and UMD
-  bundles, and the latest list in each release.
+- **Light**: no third-party dependencies, TypeScript types, ESM, CommonJS and
+  UMD bundles, and a fresh copy of the list in every release.
 
 # Install
 
@@ -59,56 +61,56 @@ parse('https://www.example.co.uk/path');
 
 # API
 
-Every function takes a URL or a hostname and optional [options](#options), and
-returns `null` when the input has no such part: an invalid input has none, an IP
-address has only a hostname, and `localhost` has no domain.
+Every function takes a URL or a hostname, plus optional [options](#options). It
+returns `null` for a part the input lacks: an invalid input has no parts at all,
+an IP address has only a hostname, and `localhost` has no domain.
 
 | Function                                  | Returns                                          | For `https://a.b.example.co.uk/` |
 | :---------------------------------------- | :----------------------------------------------- | :------------------------------- |
-| `parse(input, options?)`                  | every field below, in one object                 |                                  |
+| `parse(input, options?)`                  | all the fields below, in one object              |                                  |
 | `getHostname(input, options?)`            | the hostname                                     | `'a.b.example.co.uk'`            |
 | `getDomain(input, options?)`              | the registrable domain (public suffix + 1 label) | `'example.co.uk'`                |
-| `getSubdomain(input, options?)`           | what comes before the domain                     | `'a.b'`                          |
+| `getSubdomain(input, options?)`           | the labels before the domain                     | `'a.b'`                          |
 | `getPublicSuffix(input, options?)`        | the public suffix                                | `'co.uk'`                        |
-| `getDomainWithoutSuffix(input, options?)` | the domain without its public suffix             | `'example'`                      |
-| `getFullDomain(input, options?)`          | the subdomain and domain together                | `'a.b.example.co.uk'`            |
+| `getDomainWithoutSuffix(input, options?)` | the domain minus its public suffix               | `'example'`                      |
+| `getFullDomain(input, options?)`          | the subdomain and the domain together            | `'a.b.example.co.uk'`            |
 
 `parse` also returns:
 
-- `isIp`: whether the hostname is an IPv4 or IPv6 address (`parse('http://[::1]/')`
-  gives the hostname `'::1'`, `isIp: true` and no domain);
-- `isIcann` and `isPrivate`: which section of the list the public suffix comes
-  from (both `false` for a top-level label the list does not know, such as
-  `foo.unknown`, which the list's default rule makes a suffix of its own);
-- `isSpecialUse`: whether the hostname is a special-use name, with the
-  `detectSpecialUse` option (`null` otherwise).
+- `isIp`: `true` for an IPv4 or IPv6 address, which has a hostname but no
+  domain (`parse('http://[::1]/')` gives the hostname `'::1'`);
+- `isIcann` and `isPrivate`: the section of the list the public suffix comes
+  from. Both are `false` when the list doesn't know the top-level label, as in
+  `foo.unknown`: its default rule then makes that label the suffix;
+- `isSpecialUse`: whether the hostname is reserved for special use, if you pass
+  `detectSpecialUse` (`null` otherwise).
 
-The single-value functions are a little faster than `parse`: they skip the parts
-they do not return and allocate no result object.
+The single-value functions are a little faster than `parse`, since they skip
+the parts they don't return and allocate no object.
 
 # Options
 
-| Option                | Default | Effect                                                                                                                        |
-| :-------------------- | :------ | :---------------------------------------------------------------------------------------------------------------------------- |
-| `allowPrivateDomains` | `false` | Use the private rules passed in `extraSuffixes`: see [private suffixes](#private-suffixes).                                   |
-| `allowIcannDomains`   | `true`  | Use the list's ICANN section (`com`, `co.uk`, ...).                                                                           |
-| `extractHostname`     | `true`  | Set to `false` when inputs are hostnames already: they are then used as given, without extraction or validation, ~30% faster. |
-| `validateHostname`    | `true`  | Give no hostname for an invalid one (such as `a b.com`).                                                                      |
-| `detectIp`            | `true`  | Detect IP addresses, which have no domain. When `false`, IPv4 addresses are split like domains and IPv6 ones are rejected.    |
-| `detectSpecialUse`    | `false` | Set `isSpecialUse`: see [special-use names](#special-use-names).                                                              |
-| `validHosts`          | `null`  | Hostnames to treat as registrable domains: see [`localhost` and internal hosts](#localhost-and-internal-hosts).               |
-| `extraSuffixes`       | `null`  | Suffixes to add to the list: see [your own suffixes](#your-own-suffixes).                                                     |
-| `mixedInputs`         | `true`  | A performance hint that changes no result; leave it as is.                                                                    |
+| Option                | Default | Effect                                                                                                          |
+| :-------------------- | :------ | :-------------------------------------------------------------------------------------------------------------- |
+| `allowPrivateDomains` | `false` | Use the private rules passed in `extraSuffixes`. See [private suffixes](#private-suffixes).                     |
+| `allowIcannDomains`   | `true`  | Use the ICANN section of the list (`com`, `co.uk`, ...).                                                        |
+| `extractHostname`     | `true`  | When `false`, take each input as a hostname, as given: no extraction or validation, and about 30% faster.       |
+| `validateHostname`    | `true`  | Return `null` for an invalid hostname, such as `a b.com`.                                                       |
+| `detectIp`            | `true`  | Recognize IP addresses, which have no domain. When `false`, IPv4 is split like a domain and IPv6 is rejected.   |
+| `detectSpecialUse`    | `false` | Set `isSpecialUse`. See [special-use names](#special-use-names).                                                |
+| `validHosts`          | `null`  | Hostnames to treat as registrable domains. See [`localhost` and internal hosts](#localhost-and-internal-hosts). |
+| `extraSuffixes`       | `null`  | Suffixes to add to the list. See [your own suffixes](#your-own-suffixes).                                       |
+| `mixedInputs`         | `true`  | A performance hint that changes no result. Leave it alone.                                                      |
 
 # Common tasks
 
 ## Private suffixes
 
-`tldts-icann` contains only the ICANN section of the list, not its private
-section, where services such as GitHub Pages or Amazon S3 list the domains under
-which their users get their own sites. So it gives `github.io` for
-`user.github.io` whatever the options: `allowPrivateDomains: true` only enables
-the private rules you pass in `extraSuffixes`. To use the private section, use
+`tldts-icann` leaves out the private section of the list, which holds the
+domains under which services such as GitHub Pages or Amazon S3 give each user a
+site of their own. It gives `github.io` for `user.github.io` whatever the
+options: `allowPrivateDomains: true` only enables the private rules you pass in
+`extraSuffixes`. For the private section, use
 [`tldts`](https://www.npmjs.com/package/tldts) with `allowPrivateDomains: true`.
 
 ```js
@@ -118,9 +120,9 @@ getDomain('user.github.io', { allowPrivateDomains: true }); // 'github.io'
 
 ## `localhost` and internal hosts
 
-A top-level label that the list does not know is a public suffix of its own, so
-`localhost` has no domain. To treat a host as a registrable domain, list it in
-`validHosts`:
+The list's default rule makes any top-level label it doesn't know a public
+suffix, so `localhost` has no domain. To treat a host as a registrable domain,
+list it in `validHosts`:
 
 ```js
 getDomain('localhost'); // null
@@ -130,8 +132,8 @@ getSubdomain('vhost.localhost', { validHosts: ['localhost'] }); // 'vhost'
 
 ## Your own suffixes
 
-To use suffixes that the list does not include, pass them in its syntax
-(`foo.com`, `*.foo.com`, `!a.foo.com`), per section:
+To add suffixes the list lacks, write them in its syntax (`foo.com`,
+`*.foo.com`, `!a.foo.com`) under the section they belong to:
 
 ```js
 getDomain('foo.us.com'); // 'us.com'
@@ -145,10 +147,10 @@ parse('a.b.cdn.example', {
 
 ## Special-use names
 
-Names reserved for special use, such as `localhost`, `*.local`, `*.test`,
-`*.invalid`, `*.onion`, `*.alt`, `home.arpa` and `example.com`, are not marked
-by `isIcann` or `isPrivate`. To detect them, pass `detectSpecialUse: true`; the
-list follows the IANA
+Some names are reserved for special use: `localhost`, `*.local`, `*.test`,
+`*.invalid`, `*.onion`, `*.alt`, `home.arpa`, `example.com` and a few more.
+`isIcann` and `isPrivate` don't flag them. To detect them, pass
+`detectSpecialUse: true`, which follows the IANA
 [Special-Use Domain Names](https://www.iana.org/assignments/special-use-domain-names/)
 registry:
 
@@ -158,8 +160,8 @@ parse('http://printer.local/', { detectSpecialUse: true }).isSpecialUse; // true
 
 ## Hostnames known in advance
 
-When inputs are hostnames already (for instance from `new URL(url).hostname`),
-pass `extractHostname: false` to skip extraction and validation:
+If your inputs are already hostnames (from `new URL(url).hostname`, say), pass
+`extractHostname: false` to skip extraction and validation:
 
 ```js
 getDomain('www.example.co.uk', { extractHostname: false }); // 'example.co.uk'
@@ -167,30 +169,65 @@ getDomain('www.example.co.uk', { extractHostname: false }); // 'example.co.uk'
 
 # Which package?
 
-The three packages have the same API and pass the same tests.
+All three packages share the same API and pass the same tests.
 
-| Package              | List                             | When to use it                                                                                 |
-| :------------------- | :------------------------------- | :--------------------------------------------------------------------------------------------- |
-| `tldts`              | the whole list, in a trie        | by default                                                                                     |
-| `tldts-icann`        | the ICANN section only           | when you never need private suffixes: the smallest bundle (27 KB with brotli instead of 41 KB) |
-| `tldts-experimental` | the whole list, in packed hashes | when start-up time and memory matter most, accepting rare false positives                      |
+| Package              | List                             | Use it                                                                                  |
+| :------------------- | :------------------------------- | :-------------------------------------------------------------------------------------- |
+| `tldts`              | the whole list, as a trie        | by default                                                                              |
+| `tldts-icann`        | the ICANN section only           | when you never need private suffixes: it is the smallest (27 KB with brotli, not 41 KB) |
+| `tldts-experimental` | the whole list, as packed hashes | when start-up time and memory matter most, at the cost of rare false positives          |
 
 # Migrating from `psl`
 
-`psl` uses the private section of the list by default, which `tldts-icann`
-does not contain: to migrate from `psl`, use
+`psl` uses the private section of the list by default, and `tldts-icann`
+doesn't have it. To migrate from `psl`, use
 [`tldts`](https://www.npmjs.com/package/tldts) with `allowPrivateDomains: true`.
 
 # Limitations and security considerations
 
-`tldts` turns a **hostname** into its public suffix, domain and subdomain by exact lookup in the [Public Suffix List][public suffix list]. It also accepts a full **URL** and extracts the hostname itself, fast (`getHostname(url)` takes ≈100 ns versus ≈200 ns for `new URL(url).hostname` on Node 26.13) and with the same result for all of a 12k real-world-URL sample. But that extraction is pragmatic, not a compliant [WHATWG URL](https://url.spec.whatwg.org/) parser:
+`tldts` splits a **hostname** into public suffix, domain and subdomain by exact
+lookup in the [Public Suffix List][public suffix list]. It also accepts a full
+**URL** and extracts the hostname itself. That extraction is fast
+(`getHostname(url)` takes about 100 ns, against 200 ns for
+`new URL(url).hostname` on Node 26.13) and agrees with `new URL` on all 12,000
+URLs of a real-world sample. But it is pragmatic, not a compliant
+[WHATWG URL](https://url.spec.whatwg.org/) parser:
 
-- **Little normalization**: the host is returned as written, except that it is lower-cased (non-ASCII letters included) when it holds an ASCII capital letter or was percent-decoded (`A.ПР.СРБ` gives `a.пр.срб`, `a.ПР.СРБ` stays as is), and that with `validateHostname` (the default) the host of a special URL such as `https:` is percent-decoded as browsers do (`https://%74racker.com/` gives `tracker.com`). A host that decodes to no valid one (`%2F`, `%FF`) gives `null`, as does the escaped host of a non-special URL (`foo://ex%61mple.com/`), which browsers keep as written. There is no IDNA mapping or punycode conversion (`example。com` is one label, and `example.ｃｏｍ` gets the suffix `ｃｏｍ`: normalize such hosts with `new URL` first), IPv4 is not canonicalized (`0x7f.1` stays `0x7f.1`), and IPv6 is returned without brackets and not zero-compressed.
-- **Lenient parsing**: bare `host:port`, `user@host`, unbracketed IPv6 (which `new URL` rejects), out-of-range ports and trailing dots are accepted. Without `//`, `tel:5551234` is read as host and port (hostname `tel`, like `localhost:8080`), but a special scheme wins as in browsers (`http:8080` is the host `8080`).
-- **IP addresses are detected as browsers do**: `isIp` is `true` for every IPv4 notation (`127.1`, `0x7f.0.0.1`, `2130706433`), for IPv6 (`::ffff:127.0.0.1` included) and for hosts browsers read as IPv4 after mapping non-ASCII characters (`１２７.０.０.１`, or `127.0.0.1` followed by a zero-width space); the hostname is returned as given. A host ending in a number that is no valid IPv4 (`1.2.3.4.5`, `example.123`) gives no hostname, whatever the scheme, unless `detectIp`, `validateHostname` or `extractHostname` is off. With `detectIp: false`, IPv4 is split like a domain and IPv6 is rejected.
-- **`validHosts` and `extraSuffixes` are matched as written**: give them lower-cased and in the same form (Unicode or punycode) as the hostnames you parse. `validHosts` returns its first match, not the longest.
+- **Little normalization.** The host comes back as written, with two
+  exceptions. It is lower-cased, non-ASCII letters included, when it holds an
+  ASCII capital or was percent-decoded (`A.ПР.СРБ` gives `a.пр.срб`, while
+  `a.ПР.СРБ` stays as is). And with `validateHostname` (the default), the host
+  of a special URL such as `https:` is percent-decoded as browsers do
+  (`https://%74racker.com/` gives `tracker.com`). A host that decodes to nothing
+  valid (`%2F`, `%FF`) gives `null`, and so does the escaped host of a
+  non-special URL (`foo://ex%61mple.com/`), which browsers keep as written.
+  There is no IDNA mapping or punycode conversion: `example。com` is a single
+  label and `example.ｃｏｍ` gets the suffix `ｃｏｍ`, so normalize such hosts
+  with `new URL` first. IPv4 addresses are not canonicalized (`0x7f.1` stays
+  `0x7f.1`), and IPv6 addresses lose their brackets but are not zero-compressed.
+- **Lenient parsing.** Bare `host:port`, `user@host`, unbracketed IPv6 (which
+  `new URL` rejects), out-of-range ports and trailing dots are all accepted.
+  Without `//`, `tel:5551234` reads as a host and a port (hostname `tel`, just
+  like `localhost:8080`), but a special scheme takes precedence, as in browsers
+  (`http:8080` is the host `8080`).
+- **IP addresses are detected as browsers detect them.** `isIp` is `true` for
+  every IPv4 notation (`127.1`, `0x7f.0.0.1`, `2130706433`), for IPv6
+  (`::ffff:127.0.0.1` included), and for hosts that browsers read as IPv4 once
+  they map non-ASCII characters (`１２７.０.０.１`, or `127.0.0.1` followed by a
+  zero-width space). The hostname itself comes back as given. A host ending in a
+  number that is no valid IPv4 address (`1.2.3.4.5`, `example.123`) gives no
+  hostname, whatever the scheme, unless `detectIp`, `validateHostname` or
+  `extractHostname` is off. With `detectIp: false`, IPv4 is split like a domain
+  and IPv6 is rejected.
+- **`validHosts` and `extraSuffixes` are matched as written.** Give them in
+  lower case, and in the same form (Unicode or punycode) as the hostnames you
+  parse. `validHosts` returns the first match, not the longest.
 
-For a **security decision** (origin checks, SSRF allow/deny lists, cookie scoping, …), let a compliant parser such as [`new URL(...)`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) extract the hostname, and use `tldts` only to split it, with `extractHostname: false`. The two then cannot disagree on where the host is:
+For a **security decision** (origin checks, SSRF allow and deny lists, cookie
+scoping, ...), let a compliant parser such as
+[`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) extract
+the hostname, and use `tldts` only to split it, with `extractHostname: false`.
+The two can then never disagree about where the host is:
 
 ```js
 const { getDomain } = require('tldts-icann');
@@ -199,19 +236,21 @@ const { hostname } = new URL(untrustedUrl); // throws on invalid input
 const domain = getDomain(hostname, { extractHostname: false });
 ```
 
-With `extractHostname: false`, the input is used as given except for trailing dots, which are stripped: no lower-casing, percent-decoding, IDNA conversion or validation.
+With `extractHostname: false`, the input is used exactly as given, except that
+trailing dots are stripped: no lower-casing, percent-decoding, IDNA conversion
+or validation.
 
 # Keeping the list up to date
 
-The list is part of the package: each release ships its latest version, so keep
-`tldts` up to date.
+The list ships inside the package, and each release carries its latest
+version. Update regularly to pick up new suffixes.
 
 # Contributors
 
-`tldts` is based upon the excellent `tld.js` library and would not exist without
-the [many contributors](https://github.com/remusao/tldts/graphs/contributors) who
-worked on the project. Thanks as well to Mozilla's
-[public suffix list][public suffix list].
+`tldts` grew out of the excellent `tld.js` library and owes its existence to
+the [many contributors](https://github.com/remusao/tldts/graphs/contributors)
+who have worked on it. Thanks also to Mozilla for the
+[Public Suffix List][public suffix list].
 
 # License
 

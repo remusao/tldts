@@ -1,3 +1,4 @@
 # `tldts-core`
 
-> core building blocks of tldts, used by the `tldts`, `tldts-experimental` and `tldts-icann` packages.
+> The core building blocks of tldts, shared by the `tldts`, `tldts-experimental`
+> and `tldts-icann` packages.
