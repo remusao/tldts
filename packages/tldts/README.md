@@ -188,7 +188,7 @@ tldts.parse('tldts@emailprovider.co.uk'); // email
 | `publicSuffix`        | `str`  | Public Suffix (tld) of `hostname`               |
 | `isIcann`             | `bool` | Does TLD come from ICANN part of the list       |
 | `isPrivate`           | `bool` | Does TLD come from Private part of the list     |
-| `isIP`                | `bool` | Is `hostname` an IP address?                    |
+| `isIp`                | `bool` | Is `hostname` an IP address?                    |
 | `isSpecialUse`        | `bool` | Is `hostname` an IANA special-use domain?       |
 
 ## Special-use domains (RFC 6761 / IANA)
@@ -330,7 +330,7 @@ This way, you can trust what a domain is.
 const tldts = require('tldts');
 
 tldts.getDomain('localhost'); // returns null
-tldts.getSubdomain('vhost.localhost'); // returns null
+tldts.getSubdomain('vhost.localhost'); // returns ''
 
 tldts.getDomain('localhost', { validHosts: ['localhost'] }); // returns 'localhost'
 tldts.getSubdomain('vhost.localhost', { validHosts: ['localhost'] }); // returns 'vhost'
