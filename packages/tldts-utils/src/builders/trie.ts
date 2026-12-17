@@ -186,7 +186,10 @@ export const nodeFlags = /*#__PURE__*/ new Uint8Array([${nodeFlags.join(',')}]);
 export const edgeStart = /*#__PURE__*/ new Uint16Array([${edgeStart.join(',')}]);
 export const edgeLength = /*#__PURE__*/ new Uint8Array([${edgeLength.join(',')}]);
 export const edgeChild = /*#__PURE__*/ new Uint16Array([${edgeChild.join(',')}]);
-export const labelText = ${JSON.stringify(labelText)};
+// Joined from a 1-element array so bundlers with cross-module constant inlining
+// (e.g. Rolldown / Vite 8) keep one shared binding instead of duplicating
+// this ~68 KiB string literal into every charCodeAt() call site.
+export const labelText = /*#__PURE__*/ [${JSON.stringify(labelText)}].join('');
 export const rulesRoot = ${rootIds[0]};
 export const exceptionsRoot = ${rootIds[1]};
 `;
