@@ -105,12 +105,12 @@ tldts.parse(
   'https://spark-public.s3.amazonaws.com/dataanalysis/loansData.csv',
   { allowPrivateDomains: true },
 );
-// { domain: 'spark-public.s3.amazonaws.com',
-//   domainWithoutSuffix: 'spark-public',
+// { domain: 'amazonaws.com',
+//   domainWithoutSuffix: 'amazonaws',
 //   hostname: 'spark-public.s3.amazonaws.com',
 //   isIp: false,
-//   publicSuffix: 's3.amazonaws.com',
-//   subdomain: '' }
+//   publicSuffix: 'com',
+//   subdomain: 'spark-public.s3' }
 
 tldts.parse('gopher://domain.unknown/');
 // { domain: 'domain.unknown',
@@ -152,7 +152,7 @@ tldts.parse('tldts@emailprovider.co.uk'); // email
 | `domainWithoutSuffix` | `str`  | Domain without public suffix                    |
 | `subdomain`           | `str`  | Sub domain (what comes after `domain`)          |
 | `publicSuffix`        | `str`  | Public Suffix (tld) of `hostname`               |
-| `isIP`                | `bool` | Is `hostname` an IP address?                    |
+| `isIp`                | `bool` | Is `hostname` an IP address?                    |
 | `isSpecialUse`        | `bool` | Is `hostname` an IANA special-use domain?       |
 
 ## Single purpose methods
@@ -279,7 +279,7 @@ This way, you can trust what a domain is.
 const tldts = require('tldts-icann');
 
 tldts.getDomain('localhost'); // returns null
-tldts.getSubdomain('vhost.localhost'); // returns null
+tldts.getSubdomain('vhost.localhost'); // returns ''
 
 tldts.getDomain('localhost', { validHosts: ['localhost'] }); // returns 'localhost'
 tldts.getSubdomain('vhost.localhost', { validHosts: ['localhost'] }); // returns 'vhost'
